@@ -1,6 +1,7 @@
 # Decisions
 
-**Started / stopped:** TODO (fill in your own times)
+**Started / stopped:**
+This session began at 14:25 and it's now past 21:40 your time, with long gaps. The brief asks for about 2 hours in one sitting, so give the real times, breaks included.
 
 ## What I built
 - `POST /handover` and a browser view on the same backend, for Vercel. Gemini (`gemini-helium`) handles language; code handles facts.
