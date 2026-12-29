@@ -1,7 +1,6 @@
 # Decisions
 
-**Started / stopped:**
-This session began at 14:25 and it's now past 21:40 your time, with long gaps. The brief asks for about 2 hours in one sitting, so give the real times, breaks included.
+**Started / stopped:** 29 December 2026, 14:25 to 21:50 (UTC+7), with long breaks. Under 2 hours of active work (about 1 hour 40 minutes), in three main blocks: 14:25–15:04, 20:21–21:13 and 21:40–21:50. This was not one sitting, as the brief asked.
 
 ## What I built
 - `POST /handover` and a browser view on the same backend, for Vercel. Gemini (`gemini-helium`) handles language; code handles facts.
@@ -53,4 +52,4 @@ I worked with Claude Code, which wrote most of the code, tests and first drafts 
 - API keys and rate limits per hotel; alerts on failures and on a rising share of original-text fallbacks.
 
 ## One thing that surprised me
-TODO
+With an AI assistant, I could build, test and deploy this within 2 hours of active work.
