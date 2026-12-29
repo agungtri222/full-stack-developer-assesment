@@ -38,7 +38,13 @@ Contradictions and gaps appear as flags on the item. "Tomorrow" written after mi
 - On Gemini's free tier, submitted content may be used to improve Google's products. Real guest data needs the paid tier.
 
 ## Where AI helped, and one claim I verified
-TODO: describe in your own words. Include the claim, what you checked it against, the command, the result, and the commit if you corrected it.
+I worked with Claude Code, which wrote most of the code, tests and first drafts of these docs. It helped most in finding the traps in the sample data before any code existed, and in reading live output for mistakes the tests could not see.
+
+**The AI-written change I verified: the number check.** It was meant to reject only numbers that are missing from the cited log entries.
+- **Checked against:** the production log of a real Gemini run for 30 May, and the source entries.
+- **Found:** `draft_rejected` listed three items with `the number "0" is not in the cited entries`. The log writes times as "1am", "3am" and "6am", so a draft writing "3:00am" was treated as inventing a 0. The false alarm triggered an extra model call, which hit the daily quota.
+- **Fixed in:** `c8aafd6`, with a test that accepts "6:00am" for a logged "6am" and still rejects "7:00am".
+- **Test and result:** `npm test`, 23 of 23 pass. Not yet confirmed by a full live run, because the quota was spent.
 
 ## Hours 3–6
 - Store handovers by input hash, so repeats match everywhere and past handovers can be audited.
