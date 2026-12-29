@@ -88,3 +88,11 @@ test("the deposit item carries the ambiguous checkout date", async () => {
   assert.equal(got.wording, "model");
   assert.match(got.flags.join(), /30 May or 31 May/);
 });
+
+test('"6:00am" is accepted for a logged "6am", but another hour is not', async () => {
+  const at = (time: string) => run("2026-05-30", only(item({
+    summary: `A guest said breakfast was promised for ${time}.`, evidence: [{ sourceId: "evt_0015", quote: "promised 6am opening" }],
+  })));
+  assert.equal(find((await at("6:00am")).h, "evt_0015").wording, "model");
+  assert.equal(find((await at("7:00am")).h, "evt_0015").wording, "verbatim");
+});

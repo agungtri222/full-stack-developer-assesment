@@ -67,6 +67,7 @@ const NUMBER_WORDS: Record<string, string> = {
   二: "2", 两: "2", 三: "3", 四: "4", 五: "5", 六: "6", 七: "7", 八: "8", 九: "9", 十: "10",
 };
 const numbersIn = (s: string): string[] => {
+  s = s.replace(/\b(\d{1,2}):00(?!\d)/g, "$1"); // "3:00am" says no more than "3am"
   const digits = [...s.replace(/(\d),(?=\d{3})/g, "$1").matchAll(/\d+(?:\.\d+)?/g)].map((m) => String(Number(m[0])));
   const words = [...s.toLowerCase().matchAll(/\b(?:two|three|four|five|six|seven|eight|nine|ten)\b|[二两三四五六七八九十]/g)].map((m) => NUMBER_WORDS[m[0]]!);
   return [...digits, ...words];
