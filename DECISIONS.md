@@ -32,6 +32,9 @@ Contradictions and gaps appear as flags on the item. "Tomorrow" written after mi
 - Prose nights need a recognizable date heading (English, Chinese or numeric day/month). Otherwise passages are kept and flagged as undated.
 - "Tomorrow" is recognized in English, Chinese, Malay/Indonesian, Vietnamese and Spanish only.
 - The endpoint is public with no rate limit, so anyone with the URL can use up the Gemini quota.
+- This deployment uses Gemini's free tier: 20 `gemini-helium` requests a day, at 2–3 per handover, so about 7–10 new handovers a day. After that the API returns `502` with code `model_daily_quota`. Production needs a paid tier.
+- A handover takes one to two minutes, and Gemini sometimes reports overload (`503`). The service retries, then returns an error.
+- Live testing so far: prompt version 1 produced full handovers for 29 and 30 May. Reading them showed "checking out tomorrow morning" repeated from an older entry, so version 2 bans relative days in both prompt and code. Version 2 passes the automated tests, but the free quota ran out before a full live run.
 - On Gemini's free tier, submitted content may be used to improve Google's products. Real guest data needs the paid tier.
 
 ## Where AI helped, and one claim I verified

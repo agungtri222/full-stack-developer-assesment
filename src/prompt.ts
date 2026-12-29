@@ -1,7 +1,7 @@
 import type { Draft, LogRecord } from "./types.js";
 
 /** Bump when a prompt changes: it is part of the cache key and is logged with every run. */
-export const PROMPT_VERSION = "1";
+export const PROMPT_VERSION = "2";
 
 export const DRAFT_SYSTEM = `You prepare the night-shift handover that a hotel morning manager reads at 07:00.
 
@@ -11,16 +11,16 @@ Group entries about the same real-world issue into one item, following it across
 
 For each item:
 - summary: one or two short English sentences giving the latest known position. Translate other languages.
-- action: the concrete next step for the morning team, starting with a verb. Empty string if nothing needs doing.
+- action: the concrete next step for the morning team, starting with a verb. Empty string if nothing needs doing. If an entry warns the morning team against a mistake, the action is that warning (for example "Do not charge ...").
 - outcome:
-  - "open": something is still undone, disputed, unconfirmed or contradicted.
+  - "open": something is still undone, disputed, unconfirmed or contradicted, including an item still held for a guest or a guest who was unwell with no later check recorded.
   - "resolved": an entry explicitly records that the problem was fixed. A staff member's assumption is not a fix; that stays "open".
   - "info": routine and finished, or something to be aware of with no problem behind it.
   Judge by what the entries say. The logged status is only a hint and can be wrong: something marked resolved may still need a person to do something.
 - resolvedBy: the sourceId recording the fix when outcome is "resolved", otherwise an empty string.
 - priority:
-  - "act": must be handled this morning. A guest is stuck, leaving or at risk; a legal deadline; an active hazard; a guest may be wrongly charged; or money will be lost at checkout.
-  - "pending": open, but can wait until after the urgent items.
+  - "act": must be handled this morning. A guest is stuck, leaving or at risk; a legal deadline; an active hazard; a guest is being billed or was charged and that may be wrong; or money will be lost at checkout.
+  - "pending": open, but can wait until after the urgent items. This includes a charge that is only proposed, and a parcel waiting for collection.
   - "fyi": no action needed.
 - evidence: every entry the item relies on, each with a short quote copied character for character from that entry's text in its original language.
 - flags: short sentences naming what is missing, contradictory or unverified (for example no room recorded, or two entries that disagree). Empty array if none. Do not flag the meaning of "tomorrow"; that is handled separately.
@@ -31,6 +31,7 @@ Grounding rules:
 - A proposal is not a decision. A claim by a guest is a claim. Something not recorded is "not recorded", not "not done".
 - Never propose charging, refunding or crediting money as already decided when approval, evidence or verification is missing. Propose the check.
 - Keep numbers, amounts and clock times as written, using digits. Do not calculate new ones. Do not convert "tomorrow" into a date.
+- The reader sees this on handoverMorning, not when the entry was written. Never write "tomorrow", "tonight", "yesterday" or "last night" yourself; for a guest leaving "tomorrow", write that checkout is due and the date needs confirming. If a planned time has already passed, use the past tense ("was due to leave at 05:30") and say no outcome is recorded.
 - Name the room for every open entry that has one. Do not write source IDs in the text.`;
 
 const str = { type: "string" } as const;

@@ -51,6 +51,9 @@ export function checkItem(it: DraftItem, records: RecordMap, morning: string): s
   const text = [it.summary, it.action, ...it.flags].join("\n");
   for (const n of unsupportedNumbers(text, cited, morning)) issues.push(`the number "${n}" is not in the cited entries`);
   for (const w of unsupportedNames(text, cited)) issues.push(`the name or term "${w}" is not in the cited entries`);
+  // Relative days are only true on the day they were written.
+  const relative = /\b(?:tomorrow|tonight|yesterday|last night)\b/i.exec(text.replace(/"[^"]*"|“[^”]*”/g, ""));
+  if (relative) issues.push(`uses the relative day "${relative[0]}", which the reader would misread`);
   for (const r of cited) {
     if (r.room && isOpenStatus(r) && !text.includes(r.room)) issues.push(`does not name room ${r.room} from open entry ${r.id}`);
   }

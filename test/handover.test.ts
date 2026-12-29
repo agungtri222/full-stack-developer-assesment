@@ -48,6 +48,7 @@ test("invented numbers, names, quotes and sources fall back to the log's words a
     amount: item({ summary: "Charge SGD 900 for the basin in room 226.", evidence: quote }),
     name: item({ summary: "Room 226: approved by Priscilla.", evidence: quote }),
     quote: item({ summary: "Room 226 basin is cracked.", evidence: [{ sourceId: "evt_0023", quote: "manager approved the fee" }] }),
+    day: item({ summary: "Room 226 basin will be fixed tomorrow.", evidence: quote }),
     source: item({ summary: "Room 226 basin is cracked.", evidence: [...quote, { sourceId: "evt_9999", quote: "x" }] }),
   };
   for (const [name, it] of Object.entries(bad)) {

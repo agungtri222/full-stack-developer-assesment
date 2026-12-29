@@ -8,6 +8,8 @@ import { AUDIT_SCHEMA, AUDIT_SYSTEM, auditInput, DRAFT_SCHEMA, DRAFT_SYSTEM, dra
 import { addDays } from "./time.js";
 import type { Handover, HandoverItem, HandoverRequest } from "./types.js";
 
+/** Below the 300 s limit in vercel.json, leaving time to reply. */
+const TIME_BUDGET_MS = 280_000;
 const UNVERIFIED = "Automatic wording could not be verified, so the original log text is shown.";
 const UNPLACED = "This entry was not summarized automatically, so the original log text is shown.";
 
@@ -15,6 +17,7 @@ export async function generateHandover(req: HandoverRequest, model: Model, log: 
   const { records: list, warnings, omitted, excludedLater } = ingest(req);
   const records: RecordMap = new Map(list.map((r) => [r.id, r]));
   const morning = req.morningDate;
+  const deadline = Date.now() + TIME_BUDGET_MS;
   log("info", "ingested", {
     visible: list.length, events: list.filter((r) => r.kind === "event").length, prose: list.filter((r) => r.kind === "prose").length,
     latestShift: list.filter((r) => r.shiftMorning === morning).length, excludedLater, warnings,
@@ -29,19 +32,19 @@ export async function generateHandover(req: HandoverRequest, model: Model, log: 
   if (!list.length) return result;
 
   // 1. Draft, then one repair round if any deterministic check fails.
-  let draft = parseDraft(await model({ purpose: "draft", system: DRAFT_SYSTEM, input: draftInput(list, morning), schema: DRAFT_SCHEMA }, log));
+  let draft = parseDraft(await model({ purpose: "draft", system: DRAFT_SYSTEM, input: draftInput(list, morning), schema: DRAFT_SCHEMA, deadline }, log));
   let check = checkDraft(draft, records, morning);
   const issues = describe(check);
   if (issues.length) {
     log("warn", "draft_rejected", { issues });
-    draft = parseDraft(await model({ purpose: "repair", system: DRAFT_SYSTEM, input: draftInput(list, morning, { draft, issues }), schema: DRAFT_SCHEMA }, log));
+    draft = parseDraft(await model({ purpose: "repair", system: DRAFT_SYSTEM, input: draftInput(list, morning, { draft, issues }), schema: DRAFT_SCHEMA, deadline }, log));
     check = checkDraft(draft, records, morning);
     if (describe(check).length) log("warn", "repair_incomplete", { issues: describe(check) });
   }
 
   // 2. A separate call checks meaning, which string checks cannot.
   const passed = draft.items.flatMap((it, i) => (check.itemIssues[i]!.length ? [] : [i]));
-  const rejected = await audit(passed, draft, records, morning, model, log);
+  const rejected = await audit(passed, draft, records, morning, deadline, model, log);
 
   // 3. Assemble. Anything unverified falls back to the log's own words.
   const items: HandoverItem[] = [];
@@ -80,14 +83,14 @@ export async function generateHandover(req: HandoverRequest, model: Model, log: 
 }
 
 async function audit(
-  indexes: number[], draft: ReturnType<typeof parseDraft>, records: RecordMap, morning: string, model: Model, log: Log,
+  indexes: number[], draft: ReturnType<typeof parseDraft>, records: RecordMap, morning: string, deadline: number, model: Model, log: Log,
 ): Promise<Set<number>> {
   if (!indexes.length) return new Set();
   const subjects = indexes.map((i) => {
     const it = draft.items[i]!;
     return { statements: [it.summary, it.action, ...it.flags].filter((s) => s.trim()), records: uniqueRecords(it, records) };
   });
-  const raw = (await model({ purpose: "audit", system: AUDIT_SYSTEM, input: auditInput(subjects, morning), schema: AUDIT_SCHEMA }, log)) as any;
+  const raw = (await model({ purpose: "audit", system: AUDIT_SYSTEM, input: auditInput(subjects, morning), schema: AUDIT_SCHEMA, deadline }, log)) as any;
   const verdicts: any[] = Array.isArray(raw?.verdicts) ? raw.verdicts : [];
   const rejected = new Set<number>();
   indexes.forEach((itemIndex, i) => {
