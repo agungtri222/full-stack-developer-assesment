@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night-shift handover</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Night-shift handover</h1>
+  <p id="hotel" class="muted"></p>
+</header>
+<main>
+  <form id="form">
+    <div class="row">
+      <label for="morning">Handover morning
+        <input type="date" id="morning" required value="2026-05-30">
+      </label>
+      <button type="submit" id="submit">Show handover</button>
+    </div>
+    <details>
+      <summary>Log data used</summary>
+      <p class="muted">Loaded from the sample files. Edit or paste another feed to test it.</p>
+      <label for="events">Structured events (JSON with <code>hotel</code> and <code>events</code>)
+        <textarea id="events" rows="8" spellcheck="false"></textarea>
+      </label>
+      <label for="prose">Free-text log
+        <textarea id="prose" rows="8" spellcheck="false"></textarea>
+      </label>
+    </details>
+  </form>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="error" role="alert" hidden>
+    <p id="error-text"></p>
+    <button type="button" id="retry">Try again</button>
+  </div>
+  <div id="result"></div>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

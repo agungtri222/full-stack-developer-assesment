@@ -1,0 +1,30 @@
+:root { --ink: #1c2330; --muted: #5a6475; --line: #d5dae2; --bg: #f6f7f9; --act: #b42318; --pending: #8a5a00; --fyi: #3b5b7a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+header, main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+header { padding-bottom: 0; }
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1.125rem; margin: 2rem 0 .5rem; }
+p { margin: .25rem 0; }
+.muted { color: var(--muted); font-size: .875rem; }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: .75rem; }
+label { display: block; font-weight: 600; font-size: .875rem; }
+input, textarea { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid #8b95a5; border-radius: 4px; font: inherit; background: #fff; }
+textarea { font: 13px/1.4 ui-monospace, monospace; margin-bottom: .75rem; }
+button { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+summary { cursor: pointer; padding: .375rem 0; }
+:focus-visible { outline: 3px solid #2f6fde; outline-offset: 2px; }
+#status:not(:empty) { margin: 1.5rem 0; }
+#error { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--act); border-radius: 4px; background: #fff; }
+.warnings { margin: 1.5rem 0 0; padding: .75rem 1rem .75rem 2rem; border: 1px solid #c98a00; border-radius: 4px; background: #fff8e6; }
+.item { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: .75rem 1rem; margin-bottom: .5rem; }
+.item .lead { font-weight: 600; }
+.item p, .source blockquote { white-space: pre-wrap; overflow-wrap: anywhere; }
+.state { font-size: .8125rem; color: var(--muted); }
+.flags { margin: .5rem 0 0; padding-left: 1.25rem; color: var(--pending); font-size: .9375rem; }
+.item details { font-size: .875rem; margin-top: .25rem; }
+.source { border-top: 1px solid var(--line); padding: .5rem 0; }
+.source blockquote { margin: .25rem 0 0; }
+mark { background: #ffe89a; color: inherit; }
+.act h2 { color: var(--act); } .pending h2 { color: var(--pending); } .fyi h2 { color: var(--fyi); }

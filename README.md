@@ -12,3 +12,27 @@ The sample inputs are:
 
 Send the deliverables listed in the brief to **hr@vouch-technologies.com**.
 If you received an invitation, follow any additional instructions in that email.
+
+## Running it
+
+Needs Node 22 or later and a [Gemini API key](https://aistudio.google.com/apikey).
+
+```sh
+npm install
+cp .env.example .env.local   # then set GEMINI_API_KEY in .env.local
+npm run dev                  # http://localhost:3000
+npm test && npm run typecheck
+npm run smoke                # 29 and 30 May with the real model
+```
+
+Request a handover with `curl` (needs `jq`). Replace the URL with the deployed one:
+
+```sh
+jq -n --slurpfile e data/events.json --rawfile p data/night-logs.md \
+  '{hotel: $e[0].hotel, events: $e[0].events, proseText: $p, morningDate: "2026-05-30"}' |
+  curl -sS -X POST http://localhost:3000/handover -H 'Content-Type: application/json' --data-binary @-
+```
+
+To deploy, import the repo in Vercel (or run `npx vercel --prod`) and set `GEMINI_API_KEY` in the project's environment variables.
+
+Design notes are in [DECISIONS.md](DECISIONS.md); the guide for contributors and AI agents is [AGENTS.md](AGENTS.md).

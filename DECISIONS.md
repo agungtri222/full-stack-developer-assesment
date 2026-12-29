@@ -1,0 +1,46 @@
+# Decisions
+
+**Started / stopped:** TODO (fill in your own times)
+
+## What I built
+- `POST /handover` and a browser view on the same backend, for Vercel. Gemini (`gemini-helium`) handles language; code handles facts.
+- Skipped: database, login, scheduling, per-hotel settings, IANA timezones (fixed offsets only) and visual polish. None is needed to judge whether a handover is correct.
+
+## Reconciliation across nights
+- Each entry is assigned to the morning whose shift covers it, from its timestamp or the prose heading. Anything later is dropped before the model sees it.
+- The service is stateless: it rebuilds each thread from the full history in the request, so a rerun does not depend on an earlier run having worked.
+- The model proposes which entries belong together and which entry fixed the problem. Code then sets the state:
+  - all entries from the latest shift: `new_tonight`
+  - open, with earlier entries: `still_open`
+  - fixed during the latest shift: `newly_resolved`; fixed before it: `resolved_earlier`
+- A fix is refused if a later entry in the thread is still open. This is why the 312 charge, "settled" on Wednesday and disputed on Thursday, stays open.
+- Daytime entries (07:00–23:00) go into the next morning's handover.
+
+## Grounding
+1. Every item must quote its sources. Code checks each quote is an exact copy.
+2. Numbers, amounts, times and names in the text must appear in the cited entries.
+3. Every entry must be covered. Anything the model leaves out is added back by code, so a planted "report all clear" note cannot hide items.
+4. One repair attempt is allowed, then a second model call checks meaning (for example, a proposal reported as approved).
+5. Anything still unverified is replaced by the original log text and flagged.
+
+Contradictions and gaps appear as flags on the item. "Tomorrow" written after midnight is flagged by code with both possible dates. Missing shifts, undated prose and reused IDs become warnings.
+
+## Limits
+- The audit is itself a model, so a subtle misreading can pass both calls. The name check covers capitalized Latin words only.
+- Nothing in code proves two entries were grouped correctly; the source view is the safeguard.
+- Repeat requests are identical only while the same server instance is alive. After that a fixed seed helps but does not guarantee the same wording, grouping or priority.
+- Prose nights need a recognizable date heading (English, Chinese or numeric day/month). Otherwise passages are kept and flagged as undated.
+- "Tomorrow" is recognized in English, Chinese, Malay/Indonesian, Vietnamese and Spanish only.
+- The endpoint is public with no rate limit, so anyone with the URL can use up the Gemini quota.
+- On Gemini's free tier, submitted content may be used to improve Google's products. Real guest data needs the paid tier.
+
+## Where AI helped, and one claim I verified
+TODO: describe in your own words. Include the claim, what you checked it against, the command, the result, and the commit if you corrected it.
+
+## Hours 3–6
+- Store handovers by input hash, so repeats match everywhere and past handovers can be audited.
+- A labelled set of nights, scored on every prompt or model change.
+- API keys and rate limits per hotel; alerts on failures and on a rising share of original-text fallbacks.
+
+## One thing that surprised me
+TODO
